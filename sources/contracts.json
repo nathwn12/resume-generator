@@ -1,0 +1,4 @@
+{
+  "sample-resume.md": { "min": 1, "max": 2, "minFill": 0.9, "overflowMinFill": 0.7 },
+  "sample-cv.md": { "min": 2, "max": 2, "minFill": 0.8 }
+}

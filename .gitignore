@@ -1,0 +1,20 @@
+node_modules/
+dist/
+output/
+designs/gallery/
+test-results/
+.resume-export-tmp/
+*.png
+*.updated.pdf
+.env
+.env.*
+
+# Local-only personal material (kept on disk, never published)
+sources/current/
+sources/archive/
+sources/stats.json
+scripts/stats.mjs
+docs-check.mjs
+docs-check.json
+.opencode/
+.tear-failures/

@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "experiment-professional",
+    "label": "Experiment Professional",
+    "status": "active",
+    "kind": "both",
+    "note": "Retained verbatim; refined serif editorial, wide margins, single hairline rule; resume default."
+  },
+  {
+    "slug": "jakes-resume",
+    "label": "Jake's Resume",
+    "status": "active",
+    "kind": "both",
+    "note": "MIT open-source LaTeX resume (jakegut/resume, after sb2nov; \\pdfgentounicode=1): Georgia all-small-caps centered masthead, ruled small-caps headings, inline role/date; CV default."
+  },
+  {
+    "slug": "indeed-simple",
+    "label": "Indeed Simple",
+    "status": "active",
+    "kind": "both",
+    "note": "Indeed official Simple .docx template: Arial body, centered Georgia name, bold uppercase rule-free headings, inline role/date."
+  },
+  {
+    "slug": "yale-general",
+    "label": "Yale General",
+    "status": "active",
+    "kind": "both",
+    "note": "Yale College General Resume Template v.1 (Yale OCS .docx): Times New Roman, uppercase name, bold italic pipe-separated contact, ruled small-caps headings, italic roles."
+  },
+  {
+    "slug": "mit-template-a",
+    "label": "MIT Template A",
+    "status": "active",
+    "kind": "both",
+    "note": "MIT Career Advising & Professional Development Template A (.docx): centered Times name, full-width hairline rule, 14pt bold title-case ruled sections, bold role / regular date."
+  },
+  {
+    "slug": "harvard-bullet",
+    "label": "Harvard Bullet",
+    "status": "active",
+    "kind": "both",
+    "note": "Harvard MCCS Bullet Point Resume Template (.docx): Calibri 11pt uniform typography, centered bold name and title-case headings, no rules, dates right."
+  },
+  {
+    "slug": "oxford-said-cv",
+    "label": "Oxford Saïd CV",
+    "status": "active",
+    "kind": "both",
+    "note": "Oxford Saïd Business School CV template (PDF): Arial, centered name over hairline rule, signature dates-left / organization-right entry tab grid, indented bullets."
+  },
+  {
+    "slug": "stanford-gsb",
+    "label": "Stanford GSB",
+    "status": "active",
+    "kind": "both",
+    "note": "Stanford Graduate School of Business Resume Template (.docx): centered all-small-caps name, centered contact, underlined regular-weight section headings, dates right."
+  },
+  {
+    "slug": "rezi-compact",
+    "label": "Rezi Compact",
+    "status": "active",
+    "kind": "both",
+    "note": "Rezi Compact .docx template: Merriweather, centered 22pt name, bold uppercase ruled headings, single-line inline role/company/date entry row."
+  },
+  {
+    "slug": "shrm-executive",
+    "label": "SHRM Executive",
+    "status": "active",
+    "kind": "both",
+    "note": "SHRM executive resume sample + Spencer Stuart retained-search standard (PDF/fonts): Arial, left uppercase name with 1pt rule, two-line contact, leadership standfirst, bold achievement lead-ins."
+  }
+]

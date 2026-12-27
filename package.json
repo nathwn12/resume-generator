@@ -1,0 +1,33 @@
+{
+  "name": "resume-generator",
+  "version": "2.0.0",
+  "description": "AI-agnostic Markdown to PDF resume and CV generator with 10 curated 2026 styles, auto-fit contracts, live preview dashboard, and an agent skill.",
+  "keywords": [
+    "resume", "cv", "pdf", "markdown", "ats", "puppeteer", "bun", "typescript",
+    "resume-generator", "pdf-generator", "agent-skill", "dashboard", "auto-fit"
+  ],
+  "author": "resume-generator contributors",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "build": "tsc",
+    "export": "tsc && node dist/export-resumes.js",
+    "preview": "tsc && node dist/export-resumes.js --gallery --preview",
+    "dashboard": "tsc && node dist/export-resumes.js --dashboard",
+    "test": "tsc && node --test dist/tests/*.test.js",
+    "gate": "node scripts/gate.mjs",
+    "designs": "node scripts/designs.mjs",
+    "new": "node scripts/new-source.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.2.0",
+    "pdf-lib": "^1.17.1",
+    "puppeteer": "^25.18.1"
+  },
+  "devDependencies": {
+    "@anomaly/tear": "^0.4.0",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}
