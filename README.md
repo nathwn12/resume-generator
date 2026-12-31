@@ -23,7 +23,7 @@ The GIF above is rendered from the real captured stdout of an export run on `exa
 
 ## Same resume, two layouts
 
-The same sample resume, rendered in two styles. Crops run from the name through the first summary lines at equal scale, taken from the six-style sheet linked below.
+The same sample resume, rendered in two styles. Crops run from the name through Technical Skills and the first Experience entry at equal scale, taken from the six-style sheet linked below.
 
 <a href="assets/readme/gallery-sheet.jpg"><img src="assets/readme/crops/experiment-professional-top.jpg" alt="Experiment Professional crop: left-aligned serif name, contact lines, then a fine hairline rule before the Summary heading" width="400" style="max-width:100%;height:auto"></a>
 
