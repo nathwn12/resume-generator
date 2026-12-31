@@ -73,15 +73,6 @@ export function effectiveFit(style: StyleProfile): FitConfig {
   return style.fit ?? defaultFit;
 }
 
-export function scaleStyle(style: StyleProfile, spacingScale: number, typeScale: number): StyleProfile {
-  const spacing: StyleProfile['spacing'] = { ...style.spacing };
-  for (const key of NUMERIC_SPACING_FIELDS) spacing[key] = style.spacing[key] * spacingScale;
-  const type = { ...style.type };
-  for (const key of TYPE_FIELDS) type[key] *= typeScale;
-  type.lineHeight *= spacingScale;
-  return { ...style, spacing, type };
-}
-
 function cssVars(style: StyleProfile): string {
   const spacing = NUMERIC_SPACING_FIELDS.map((key) => '--sp-' + key + ':' + style.spacing[key].toFixed(3) + 'pt').join(';');
   const type = TYPE_FIELDS.map((key) => '--t-' + key + ':' + style.type[key].toFixed(3) + 'pt').join(';');
@@ -238,8 +229,6 @@ export function defaultStyleForKind(kind: 'resume' | 'cv'): string {
   return styleProfiles.find((s) => s.defaultFor === kind)?.slug ?? stylesForKind(kind)[0]?.slug ?? 'experiment-professional';
 }
 
-export const styleMapping: Record<string, string[]> = {};
-
 export function sectionOrderFor(style: StyleProfile, kind: 'resume' | 'cv'): SectionConfigItem[] {
   return style.sectionOrder ?? (kind === 'cv' ? CV_ORDER : RESUME_ORDER);
 }
@@ -255,7 +244,6 @@ export interface PageContract {
   overflowMinFill: number;
 }
 
-/** Resume: 1 page preferred, gracefully expands to 2. CV: 2 pages, never more. */
 export function pageContract(fileName: string): PageContract {
   const kind = sourceKind(fileName);
   const contracts = JSON.parse(readFileSync(new URL('../sources/contracts.json', import.meta.url), 'utf8')) as Record<string, Partial<PageContract>>;

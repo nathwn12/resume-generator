@@ -14,7 +14,7 @@ import { pruneMarkdown, prunableBulletCount } from './prune.js';
 import { closeBrowserIfNoServer, withPages } from './browser-pool.js';
 import {
   getCachedRender, getCachedProbe, getCachedPngHash, probeBatch, readInputFingerprint,
-  renderKey, sha256, singleflightRender, clearRenderCache,
+  renderKey, sha256, singleflightRender,
 } from './render-cache.js';
 import type { RenderCacheEntry, ProbeCacheEntry } from './render-cache.js';
 
@@ -66,7 +66,6 @@ const CONCURRENCY = Number(process.env.RESUME_CONCURRENCY) > 0
 
 export const requiredSections: string[] = sectionConfig.map((s) => s.title);
 
-/** Default export folder: Desktop/resume-generator, else Downloads/resume-generator. */
 export function resolveExportDir(): string {
   const home = process.platform === 'win32' && process.env.USERPROFILE
     ? process.env.USERPROFILE
@@ -93,7 +92,6 @@ function loadContracts(): Record<string, Partial<PageContract>> {
   return data;
 }
 
-/** Resume: 1 page preferred, gracefully expands to 2. CV: 2 pages, never more. */
 export function pageContract(fileName: string): PageContract {
   const kind = sourceKind(fileName);
   const contracts = loadContracts();
@@ -271,25 +269,6 @@ async function countPages(bytes: Uint8Array): Promise<number> {
   const { PDFDocument } = await import('pdf-lib');
   const pdf = await PDFDocument.load(bytes);
   return pdf.getPageCount();
-}
-
-export interface PdfProbe {
-  file: string;
-  pages: number;
-  fill: number;
-  blank: boolean;
-  heading: string;
-  outside: number;
-  orphans: number;
-}
-
-export function pdfFillBatch(files: string[]): PdfProbe[] {
-  if (files.length === 0) return [];
-  const hashByFile = new Map(files.map((file) => [file, '']));
-  const probes = probeBatch(files, [], undefined, hashByFile);
-  return files.map((file) => ({ file, ...(probes.get(file) ?? {
-    pages: 0, fill: 0, blank: false, heading: '', outside: 0, orphans: 0,
-  }) }));
 }
 
 async function renderOne(page: Page, task: RenderTask, markdownInput: string, options: PipelineOptions): Promise<RenderCacheEntry> {
@@ -515,4 +494,4 @@ export function planTasks(sources: Array<{ source: string; key: string }>, style
   return tasks;
 }
 
-export { defaultStyleForKind, sourceKind, clearRenderCache };
+export { defaultStyleForKind, sourceKind };
