@@ -1,8 +1,6 @@
 import { Server } from 'node:net';
 import type { Browser, Page } from 'puppeteer';
 
-/** Module-level Chromium handle and reusable page pool shared across renderBatch calls. */
-
 const MAX_PAGES = 16;
 
 let browser: Browser | null = null;
@@ -27,7 +25,6 @@ export function getBrowser(): Promise<Browser> {
   launching = (async () => {
     const puppeteer = (await import('puppeteer')).default;
     const b = await puppeteer.launch({ headless: true });
-    // Do not let the Chromium child process keep a CLI invocation alive.
     b.process()?.unref();
     b.on('disconnected', () => {
       if (browser === b) clearState(true);
@@ -61,12 +58,6 @@ export function releasePage(page: Page): void {
   waiters.shift()?.();
 }
 
-export async function discardPage(page: Page): Promise<void> {
-  livePages = Math.max(0, livePages - 1);
-  try { await page.close(); } catch { /* already gone */ }
-  waiters.shift()?.();
-}
-
 export async function withPages<T>(count: number, fn: (pages: Page[]) => Promise<T>): Promise<T> {
   const pages: Page[] = [];
   try {
@@ -84,16 +75,13 @@ export async function closeBrowser(): Promise<void> {
   clearState(false);
   for (const wakeOne of pending) wakeOne();
   for (const page of free) {
-    try { await page.close(); } catch { /* already gone */ }
+    try { await page.close(); } catch { }
   }
   if (b) {
-    try { await b.close(); } catch { /* already gone */ }
+    try { await b.close(); } catch { }
   }
 }
 
-export const disposeBrowser = closeBrowser;
-
-/** Release the browser at the end of a CLI invocation; long-lived servers keep it warm. */
 export async function closeBrowserIfNoServer(): Promise<void> {
   const handles = (process as unknown as { _getActiveHandles(): unknown[] })._getActiveHandles();
   const hasServer = handles.some((handle) => handle instanceof Server);
@@ -103,11 +91,10 @@ export async function closeBrowserIfNoServer(): Promise<void> {
 function killChild(): void {
   const child = browser?.process();
   if (child && child.exitCode === null && child.signalCode === null) {
-    try { child.kill(); } catch { /* already gone */ }
+    try { child.kill(); } catch { }
   }
 }
 
-// Synchronous cleanup at process exit; unref above keeps CLI invocations from hanging.
 process.once('exit', killChild);
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   const onSignal = (): void => {

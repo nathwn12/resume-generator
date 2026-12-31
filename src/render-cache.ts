@@ -4,8 +4,6 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import type { StyleProfile } from './styles.js';
 
-/** Content-addressed LRU cache + singleflight for rendered PDFs and PyMuPDF probes. */
-
 export const PIPELINE_VERSION = '2026-12-27-pdf-probe-v1';
 const MAX_ENTRIES = 64;
 
@@ -62,7 +60,6 @@ export function sha256(...parts: Array<string | Uint8Array>): string {
   return hash.digest('hex');
 }
 
-/** Fingerprint of all inputs outside the individual markdown/style (read fresh every batch). */
 export function readInputFingerprint(): string {
   const root = process.cwd();
   const tokens = readFileSync(path.join(root, 'designs/tokens.json'));
@@ -122,7 +119,6 @@ export function getCachedPngHash(pngPath: string): string | undefined {
   return pngHashes.get(pngPath);
 }
 
-/** One merged Python invocation: probe TSV lines + stacked PNGs for requested files. */
 export function probeBatch(
   files: string[],
   previewFiles: string[],
@@ -167,10 +163,4 @@ export function probeBatch(
     }
   }
   return probes;
-}
-
-export function clearRenderCache(): void {
-  renderLru.clear();
-  probeLru.clear();
-  pngHashes.clear();
 }
