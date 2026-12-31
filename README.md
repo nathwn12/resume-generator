@@ -4,12 +4,21 @@ Write one Markdown resume or CV. Export 10 curated Letter PDFs — plus PNG prev
 
 AI-agnostic, local-first, single-column, pure grayscale. Applicant-tracking parsers and human reviewers read the same source, without hidden text, tiny fonts, decorative boxes, or three-page dumps. Ten styles ship in the catalog; `experiment-professional` is the refined serif editorial resume default, and the other nine are grounded in real, primary-source-verified resume or CV templates.
 
-## Quick start
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Bun 1.5.0](https://img.shields.io/badge/bun-1.5.0-black)](https://bun.sh)
+[![Styles: 10](https://img.shields.io/badge/curated%20styles-10-38bdf8)](#10-curated-styles)
+[![Paper: Letter](https://img.shields.io/badge/paper-Letter-lightgrey)](#page-contracts)
+
+![resume-generator hero](assets/readme/hero.png)
+
+## Quickstart — 2 commands
 
 ```powershell
-bun install
+bun install --frozen-lockfile
 bun run export -- "examples/sample-resume.md" --gallery
 ```
+
+Plain `bun install` installs dependencies and Puppeteer's Chromium; `--frozen-lockfile` pins the lockfile for a reproducible install.
 
 This compiles TypeScript and writes all 10 PDFs and PNGs into `designs/gallery/`. Without `--gallery`, exports default to `<Desktop>\resume-generator` (fallback `<Downloads>\resume-generator`, otherwise an actionable error asking for `--out <dir>`); `--out <dir>` overrides. To run the compiled CLI directly:
 
@@ -21,31 +30,44 @@ node dist/export-resumes.js "examples/sample-cv.md" --gallery --json
 
 With no positional file, the exporter discovers Markdown in `sources/current/` if present, otherwise `examples/`. An explicit `.md` path resolves relative to the current directory first, then against the discovered source roots.
 
-## Commands
+![Terminal: real captured export run on examples/sample-resume.md](assets/readme/terminal.gif)
 
-| Command | What it does |
-| --- | --- |
-| `bun install` | Install dependencies and Puppeteer's Chromium |
-| `bun run build` | Compile TypeScript into `dist/` |
-| `bun run export -- "<file>.md" --gallery` | Build and render 10 PDFs + PNGs to `designs/gallery/` |
-| `node dist/export-resumes.js "<file>.md" --gallery` | Same, from compiled output |
-| `node dist/export-resumes.js "<file>.md"` | Export to `<Desktop>\resume-generator` (fallback `<Downloads>\resume-generator`, else `--out <dir>`) |
-| `node dist/export-resumes.js "<file>.md" --style <slug> --preview` | Render one style, PDF + PNG |
-| `node dist/export-resumes.js --list` | List the 10 curated style slugs |
-| `node dist/export-resumes.js --json` | Machine-readable diagnostics for agents |
-| `node dist/export-resumes.js --verify` | Render and check contracts in a temporary directory, keeping no PDFs |
-| `bun run preview` | Gallery PDFs + PNGs |
-| `bun run dashboard` | Live preview dashboard at `http://127.0.0.1:4173` |
-| `bun run test` | Compile and run the Node test suite |
-| `bun run gate` | Full six-step verification chain |
-| `bun run designs -- --check` | Validate the catalog against `designs/ledger.json` |
-| `bun run new -- "<Title>" [resume\|cv]` | Scaffold a correctly shaped Markdown source |
+The GIF above is rendered from the real captured stdout of an export run on `examples/sample-resume.md`, condensed for display.
 
-Additional CLI flags: `--all`, `--sources <dir>`, `--out <dir>`, `--png-dir <dir>`, `--port <n>`, `--preview`, `--gallery`, `--verify`, `--no-fit`, `--auto-prune`, `--json`, `--dashboard` (alias `--serve`), `--list`, `--help`. `--all` is accepted but redundant: all 10 styles render by default unless `--style` is given. Flags belong to `dist/export-resumes.js`, not the npm wrappers.
+## What you get
+
+- 10 Letter PDFs and 10 PNG previews in `designs/gallery/` from one Markdown source, with `--gallery`.
+- A non-zero exit on any page or fill contract violation, so a bad export cannot pass silently.
+- Machine-readable diagnostics with `--json`, including `results[].contractError`, `results[].fillError`, and `results[].agentHint` for agents.
+- A live preview dashboard at `http://127.0.0.1:4173` with `bun run dashboard`.
+
+## Gallery
+
+Six of the ten fresh `sample-resume` PNG previews, downsized to a 3 × 2 sheet:
+
+![Gallery sheet: six sample-resume style previews](assets/readme/gallery-sheet.jpg)
+
+Source PNGs rendered from `examples/sample-resume.md`: `sample-resume.experiment-professional.png`, `sample-resume.jakes-resume.png`, `sample-resume.indeed-simple.png`, `sample-resume.mit-template-a.png`, `sample-resume.harvard-bullet.png`, `sample-resume.rezi-compact.png`.
+
+## How it works
+
+![How it works diagram](assets/readme/diagram.png)
+
+Four stages: **Sources** (`sample-resume.md`, `sample-cv.md`, `sources/current/`) → **Tokens** (`marked` parse, style tokens, auto-fit checks) → **Render** (10 styles, Letter layout, PNG preview) → **PDF** (`designs/gallery/`, 10 PDFs + 10 PNGs, resume + CV).
+
+Under the hood, `src/pipeline.ts` runs `marked` → HTML shaping (`wrapHeaderMeta`, `restructureExperienceHeaders`, `wrapSections`, `orderSections`) → one Puppeteer browser with shared pages → `searchFit` CSS-variable binary search → `page.pdf` → `pdf-lib` page count → a single batch `scripts/pdf-probe.py` PyMuPDF probe for fill, blank pages, page-2 heading, out-of-bounds blocks, and orphaned headings. Auto-fit adjusts spacing and type through CSS custom properties on a reused browser page (roughly six binary-search steps, PDF page-count renders with backoff when pages exceed the contract, and one batch PyMuPDF probe of the finished PDFs). Text is never silently rewritten.
+
+## Features, grouped
+
+| Group | Styles | Character |
+| --- | --- | --- |
+| `ats` | `jakes-resume`, `harvard-bullet`, `oxford-said-cv`, `stanford-gsb` | Applicant-tracking-first layouts grounded in university template sources |
+| `editorial` | `experiment-professional`, `mit-template-a`, `shrm-executive` | Serif/editorial statements, hairline rules, wide margins |
+| `modern` | `indeed-simple`, `yale-general`, `rezi-compact` | Clean contemporary templates from Indeed, Yale OCS, and Rezi sources |
+
+All ten styles are `kind: "both"`, pure grayscale, single-column, and Letter. Defaults are `experiment-professional` for resumes and `jakes-resume` for CVs.
 
 ## 10 curated styles
-
-All ten are `kind: "both"`, pure grayscale, single-column, Letter. Defaults: `experiment-professional` for resumes, `jakes-resume` for CVs. Structure groups: `ats` = `jakes-resume`, `harvard-bullet`, `oxford-said-cv`, `stanford-gsb`; `editorial` = `experiment-professional`, `mit-template-a`, `shrm-executive`; `modern` = `indeed-simple`, `yale-general`, `rezi-compact`.
 
 | Slug | Label | Structure | Verified real source | Character |
 | --- | --- | --- | --- | --- |
@@ -71,7 +93,27 @@ All ten are `kind: "both"`, pure grayscale, single-column, Letter. Defaults: `ex
 
 Never 3+ pages. Contracts are defined in `sources/contracts.json` (keyed by exact basename) with defaults for unlisted files: resume `1–2`, CV `2–2`. Fill is measured from the final PDF's last page with PyMuPDF, not from browser `scrollHeight`. A run exits non-zero on any page or fill violation.
 
-Auto-fit adjusts spacing and type through CSS custom properties on a reused browser page (roughly six binary-search steps, PDF page-count renders with backoff when pages exceed the contract, and one batch PyMuPDF probe of the finished PDFs). Text is never silently rewritten.
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `bun install` | Install dependencies and Puppeteer's Chromium |
+| `bun run build` | Compile TypeScript into `dist/` |
+| `bun run export -- "<file>.md" --gallery` | Build and render 10 PDFs + PNGs to `designs/gallery/` |
+| `node dist/export-resumes.js "<file>.md" --gallery` | Same, from compiled output |
+| `node dist/export-resumes.js "<file>.md"` | Export to `<Desktop>\resume-generator` (fallback `<Downloads>\resume-generator`, else `--out <dir>`) |
+| `node dist/export-resumes.js "<file>.md" --style <slug> --preview` | Render one style, PDF + PNG |
+| `node dist/export-resumes.js --list` | List the 10 curated style slugs |
+| `node dist/export-resumes.js --json` | Machine-readable diagnostics for agents |
+| `node dist/export-resumes.js --verify` | Render and check contracts in a temporary directory, keeping no PDFs |
+| `bun run preview` | Gallery PDFs + PNGs |
+| `bun run dashboard` | Live preview dashboard at `http://127.0.0.1:4173` |
+| `bun run test` | Compile and run the Node test suite |
+| `bun run gate` | Full six-step verification chain |
+| `bun run designs -- --check` | Validate the catalog against `designs/ledger.json` |
+| `bun run new -- "<Title>" [resume\|cv]` | Scaffold a correctly shaped Markdown source |
+
+Additional CLI flags: `--all`, `--sources <dir>`, `--out <dir>`, `--png-dir <dir>`, `--port <n>`, `--preview`, `--gallery`, `--verify`, `--no-fit`, `--auto-prune`, `--json`, `--dashboard` (alias `--serve`), `--list`, `--help`. `--all` is accepted but redundant: all 10 styles render by default unless `--style` is given. Flags belong to `dist/export-resumes.js`, not the npm wrappers.
 
 ## Agent usage
 
@@ -131,3 +173,5 @@ Personal sources in `sources/current/` and `sources/archive/` and in-repo genera
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+

@@ -5,6 +5,7 @@ designs/gallery/
 test-results/
 .resume-export-tmp/
 *.png
+!assets/readme/*.png
 *.updated.pdf
 .env
 .env.*
